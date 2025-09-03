@@ -1,0 +1,34 @@
+# 命令执行 docker-compose up -d
+version: '3.9'
+services:
+  mysql:
+    image: mysql:9.4.0
+    container_name: mysql
+    restart: always
+    environment:
+      TZ: Asia/Shanghai
+      #      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes' # 可配置无密码，注意配置 SPRING_DATASOURCE_PASSWORD=
+      MYSQL_ROOT_PASSWORD: Xiefeng978497@
+      #MYSQL_USER: xfg
+      #MYSQL_PASSWORD: 123456
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
+      - mysql_data:/var/lib/mysql # 新增这一行
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    platform: linux/amd64
+    container_name: phpmyadmin
+    restart: always
+    ports:
+      - "8080:80"  # 通过浏览器访问 localhost:8080
+    environment:
+      PMA_HOST: mysql  # 很重要：指向你的mysql服务名
+      PMA_PORT: 3306
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data: # 声明使用的命名卷
