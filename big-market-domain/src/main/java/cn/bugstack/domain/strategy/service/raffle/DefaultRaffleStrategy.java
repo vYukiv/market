@@ -1,0 +1,101 @@
+package cn.bugstack.domain.strategy.service.raffle;
+
+
+import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
+import cn.bugstack.domain.strategy.model.entity.FilterMatterEntity;
+import cn.bugstack.domain.strategy.model.entity.RaffleAwardEntity;
+import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
+import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
+import cn.bugstack.domain.strategy.repository.IStrategyRepository;
+import cn.bugstack.domain.strategy.service.armory.IStrategyDispatch;
+import cn.bugstack.domain.strategy.service.rule.ILogicFilter;
+import cn.bugstack.domain.strategy.service.rule.factory.DefaultLogicFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.dom4j.rule.Rule;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import javax.swing.*;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Filter;
+import java.util.stream.Collectors;
+
+/**
+ * Description: 默认抽奖策略类
+ * Author: yuki
+ * CreateTime: 2025/9/10 20:54
+ */
+
+@Service
+@Slf4j
+public class DefaultRaffleStrategy extends AbstractRaffleStrategy{
+
+    @Resource
+    private DefaultLogicFactory defaultLogicFactory;
+
+
+    public DefaultRaffleStrategy(IStrategyRepository iStrategyRepository, IStrategyDispatch iStrategyDispatch){
+        super(iStrategyRepository, iStrategyDispatch);
+    }
+
+
+    @Override
+    protected ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> checkRaffleBeforeFilter(RaffleFactorEntity raffleFactorEntity, String ...logics){
+
+        //过滤器工厂初始化过滤器哈希表 过滤器名称 - 具体过滤器对象
+        Map<String, ILogicFilter<ActionAfterFilterEntity.FilterBeforeRaffleEntity>> logicFilterGroup = defaultLogicFactory.openLogicFilter();
+
+        //检查是rule_model中是否有黑名单规则
+        String blackList = Arrays.stream(logics)
+                .filter(str -> str.contains(DefaultLogicFactory.LogicModel.RULE_BLACKLIST.getCode()))
+                .findFirst()
+                .orElse(null);
+
+        //如果有黑名单规则：创建FilterMatterEntity，执行过滤操作
+        if(StringUtils.isNotBlank(blackList)){
+            ILogicFilter<ActionAfterFilterEntity.FilterBeforeRaffleEntity> logicFilter = logicFilterGroup.get(DefaultLogicFactory.LogicModel.RULE_BLACKLIST.getCode());
+            FilterMatterEntity filterMatterEntity = new FilterMatterEntity();
+            filterMatterEntity.setStrategyId(raffleFactorEntity.getStrategyId());
+            filterMatterEntity.setUserId(raffleFactorEntity.getUserId());
+            filterMatterEntity.setAwardId(filterMatterEntity.getAwardId());
+            filterMatterEntity.setRuleModel(DefaultLogicFactory.LogicModel.RULE_BLACKLIST.getCode());
+
+            //执行过滤操作
+            ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> actionAfterFilterEntity = logicFilter.filter(filterMatterEntity);
+
+            //如果过滤结果不为放行，直接返回过滤结果
+            if(!AfterFilterScenarioVo.ALLOW.getCode().equals(actionAfterFilterEntity.getCode())) {
+                return actionAfterFilterEntity;
+            }
+        }
+
+        //去除掉黑名单规则
+        List<String> remainRule = Arrays.stream(logics)
+                .filter(s -> !s.equals(DefaultLogicFactory.LogicModel.RULE_BLACKLIST.getCode()))
+                .collect(Collectors.toList());
+
+        //预备过滤其他策略规则
+        ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> actionAfterFilterEntity = null;
+
+        for(String ruleModel : remainRule){
+            ILogicFilter<ActionAfterFilterEntity.FilterBeforeRaffleEntity> logicFilter = logicFilterGroup.get(ruleModel);
+            FilterMatterEntity filterMatterEntity = new FilterMatterEntity();
+            filterMatterEntity.setUserId(raffleFactorEntity.getUserId());
+            filterMatterEntity.setStrategyId(raffleFactorEntity.getStrategyId());
+            filterMatterEntity.setAwardId(filterMatterEntity.getAwardId());
+            filterMatterEntity.setRuleModel(ruleModel);
+
+            actionAfterFilterEntity = logicFilter.filter(filterMatterEntity);
+
+            //如果不放行，则直接返回过滤后得到的action
+            if(!actionAfterFilterEntity.getCode().equals(AfterFilterScenarioVo.ALLOW.getCode())) return actionAfterFilterEntity;
+
+        }
+
+        //放行则直接结束函数
+        return null;
+    }
+}
