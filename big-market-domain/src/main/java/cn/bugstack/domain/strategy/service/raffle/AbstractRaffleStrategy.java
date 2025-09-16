@@ -6,6 +6,7 @@ import cn.bugstack.domain.strategy.model.entity.RaffleAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
 import cn.bugstack.domain.strategy.model.entity.StrategyEntity;
 import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
+import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.armory.IStrategyDispatch;
 import cn.bugstack.domain.strategy.service.rule.factory.DefaultLogicFactory;
@@ -53,7 +54,7 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
         //查询策略详情
         StrategyEntity strategyEntity = iStrategyRepository.getStrategyEntityByStrategyId(strategyId);
 
-        //执行抽奖钱进行过滤操作
+        //执行抽奖前进行过滤操作
         ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> actionAfterFilterEntity = null;
         actionAfterFilterEntity = this.checkRaffleBeforeFilter(RaffleFactorEntity.builder().strategyId(strategyEntity.getStrategyId()).userId(userId).build(), strategyEntity.getRuleModels());
 
@@ -80,13 +81,34 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
 
         //如果通过过滤器（被放行）则执行默认的抽奖操作
         Long awardId = iStrategyDispatch.getLotteryResult(strategyId);
+
+        raffleFactorEntity.setAwardId(awardId);
+
+        StrategyAwardRuleModelVO strategyAwardRuleModelVO = iStrategyRepository.getStrategyAwardRuleModelVOByStrategyIdAndAwardId(strategyId, awardId);
+
+        if(strategyAwardRuleModelVO.getRuleModels() != null) {
+
+            ActionAfterFilterEntity<ActionAfterFilterEntity.FilterInRaffleEntity> actionAfterFilterEntityIn = null;
+            actionAfterFilterEntityIn = checkRaffleInFilter(raffleFactorEntity, strategyAwardRuleModelVO.getInRaffleRuleModel());
+
+            if (AfterFilterScenarioVo.TAKE_OVER.getCode().equals(actionAfterFilterEntityIn.getCode())) {
+                log.info("【临时日志】中奖中规则拦截，通过抽奖后规则 rule_luck_award 走兜底奖励。");
+                return RaffleAwardEntity.builder()
+                        .awardDesc("中奖中规则拦截，通过抽奖后规则 rule_luck_award 走兜底奖励。")
+                        .build();
+            }
+        }
+
         return RaffleAwardEntity.builder()
                 .awardId(awardId)
                 .build();
+
+
 
 
     }
 
     protected abstract ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> checkRaffleBeforeFilter(RaffleFactorEntity build, String ...logics);
 
+    protected abstract ActionAfterFilterEntity<ActionAfterFilterEntity.FilterInRaffleEntity> checkRaffleInFilter(RaffleFactorEntity build, String ...logics);
 }

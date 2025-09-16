@@ -4,6 +4,7 @@ package cn.bugstack.infrastructure.persistent.repository;
 import cn.bugstack.domain.strategy.model.entity.StrategyAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.StrategyEntity;
 import cn.bugstack.domain.strategy.model.entity.StrategyRuleEntity;
+import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.infrastructure.persistent.dao.IStrategyAwardDao;
 import cn.bugstack.infrastructure.persistent.dao.IStrategyDao;
@@ -102,6 +103,9 @@ public class StrategyRepository implements IStrategyRepository {
 
         log.info("strategy is {}", strategy);
 
+        String ruleModel = strategy.getRuleModel().substring(0,strategy.getRuleModel().length()-1);
+        strategy.setRuleModel(ruleModel);
+
         //构建strategyEntity
         strategyEntity = StrategyEntity.builder()
                 .strategyId(strategy.getStrategyId())
@@ -133,6 +137,18 @@ public class StrategyRepository implements IStrategyRepository {
         strategyRule.setAwardId(awardId);
         strategyRule.setRuleModel(ruleModel);
         return iStrategyRuleDao.queryStrategyRuleValue(strategyRule);
+    }
+
+    @Override
+    public StrategyAwardRuleModelVO getStrategyAwardRuleModelVOByStrategyIdAndAwardId(Long strategyId, Long awardId){
+        String ruleModels = iStrategyAwardDao.queryStrategyAwardRuleModelVOByStrategyIdAndAwardId(StrategyAward.builder()
+                        .strategyId(strategyId)
+                        .awardId(awardId)
+                        .build());
+
+        return StrategyAwardRuleModelVO.builder()
+                .ruleModels(ruleModels)
+                .build();
     }
 
 

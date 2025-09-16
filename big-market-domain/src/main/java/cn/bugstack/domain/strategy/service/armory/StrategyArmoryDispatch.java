@@ -40,13 +40,16 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
 
         //获取该策略所有配置奖品
         List<StrategyAwardEntity> strategyAwardEntities = iStrategyRepository.queryStrategyAwardList(strategyId);
+
         //装配所有奖品
         assembleLotteryStrategy(String.valueOf(strategyId), strategyAwardEntities);
 
         //获取策略实体
         StrategyEntity strategyEntity = iStrategyRepository.getStrategyEntityByStrategyId(strategyId);
 
+        log.info(strategyEntity.getWeight());
         if(strategyEntity.getWeight() == null) return true;
+
         String ruleModel = strategyEntity.getWeight();
 
         //通过strategyId和rule_weight取rule_weight中寻找具体的weight策略
@@ -57,6 +60,8 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
         }
         //找到具体策略后将策略转化为HashMap形式
         Map<String, List<Long>> weightAwardsPairs = strategyRuleEntity.getWeigtAwardsMap();
+
+        log.info("map : {}", weightAwardsPairs);
 
         //将Map中的每个pair装配到redis中
         for(Map.Entry<String, List<Long>> entry : weightAwardsPairs.entrySet()){
@@ -72,6 +77,9 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
     }
 
     public void assembleLotteryStrategy(String strategyId, List<StrategyAwardEntity> strategyAwardEntities){
+
+
+
         //1.计算最小概率奖品
         BigDecimal minRate = strategyAwardEntities.stream()
                 .map(StrategyAwardEntity::getAwardRate)

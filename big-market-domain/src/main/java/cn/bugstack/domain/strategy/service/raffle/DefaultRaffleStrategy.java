@@ -96,6 +96,33 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy{
         }
 
         //放行则直接结束函数
-        return null;
+        return actionAfterFilterEntity;
+    }
+
+    protected ActionAfterFilterEntity<ActionAfterFilterEntity.FilterInRaffleEntity> checkRaffleInFilter(RaffleFactorEntity raffleFactorEntity, String ...logics){
+
+        Map<String, ILogicFilter<ActionAfterFilterEntity.FilterInRaffleEntity>> logicFilterGroup = defaultLogicFactory.openLogicFilter();
+
+        ActionAfterFilterEntity<ActionAfterFilterEntity.FilterInRaffleEntity> actionAfterFilterEntity = null;
+
+        for(String ruleModel : logics){
+
+            ILogicFilter<ActionAfterFilterEntity.FilterInRaffleEntity> logicFilter = logicFilterGroup.get(ruleModel);
+            FilterMatterEntity filterMatterEntity = new FilterMatterEntity();
+            filterMatterEntity.setUserId(raffleFactorEntity.getUserId());
+            filterMatterEntity.setStrategyId(raffleFactorEntity.getStrategyId());
+            filterMatterEntity.setAwardId(raffleFactorEntity.getAwardId());
+            filterMatterEntity.setRuleModel(ruleModel);
+
+            actionAfterFilterEntity = logicFilter.filter(filterMatterEntity);
+
+            //如果不放行，则直接返回过滤后得到的action
+            if(!actionAfterFilterEntity.getCode().equals(AfterFilterScenarioVo.ALLOW.getCode())) return actionAfterFilterEntity;
+
+        }
+
+        //如果没有规则接管，则直接返回actionAfterFilterEntity（ALLOW）放行
+        return actionAfterFilterEntity;
+
     }
 }

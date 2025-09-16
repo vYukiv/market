@@ -4,6 +4,7 @@ package cn.bugstack.test.domain;
 import cn.bugstack.domain.strategy.model.entity.RaffleAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
 import cn.bugstack.domain.strategy.service.raffle.IRaffleStrategy;
+import cn.bugstack.domain.strategy.service.rule.impl.RuleLockLogicFilter;
 import cn.bugstack.domain.strategy.service.rule.impl.RuleWeightLogicFilter;
 import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
@@ -34,9 +35,19 @@ public class RaffleTest {
     @Resource
     RuleWeightLogicFilter ruleWeightLogicFilter;
 
+    @Resource
+    RuleLockLogicFilter ruleLockLogicFilter;
+
+
     @Before
-    public void setUp(){
-        ReflectionTestUtils.setField(ruleWeightLogicFilter, "userScore", 5500L);
+    public void setUpForRaffleCount(){
+        ReflectionTestUtils.setField(ruleLockLogicFilter, "raffleCount", 6);
+    }
+
+
+    @Before
+    public void setUpForUserScore(){
+        ReflectionTestUtils.setField(ruleWeightLogicFilter, "userScore", 1000L);
     }
 
     @Test
@@ -63,6 +74,21 @@ public class RaffleTest {
 
         log.info("请求参数：{}", JSON.toJSONString(raffleFactorEntity));
         log.info("测试结果：{}", JSON.toJSONString(raffleAwardEntity));
+    }
+
+    @Test
+    public void test_ruleLockRaffle() {
+        RaffleFactorEntity raffleFactorEntity = RaffleFactorEntity.builder()
+                .userId("xiaofuge")
+                .strategyId(10001L)
+                .build();
+
+        for(int i = 0; i < 10; i++){
+            RaffleAwardEntity raffleAwardEntity = iRaffleStrategy.performRaffle(raffleFactorEntity);
+
+            log.info("请求参数：{}", JSON.toJSONString(raffleFactorEntity));
+            log.info("测试结果：{}", JSON.toJSONString(raffleAwardEntity));
+        }
     }
 
 

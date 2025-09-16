@@ -15,4 +15,6 @@ public interface IStrategyAwardDao {
     List<StrategyAward> queryStrategyAwardList(Long strategyid);
 
     List<StrategyAward> queryStrategyAwardListByStrategyId(Long strategyId);
+
+    String queryStrategyAwardRuleModelVOByStrategyIdAndAwardId(StrategyAward strategyAward);
 }

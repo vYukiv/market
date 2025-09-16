@@ -53,23 +53,17 @@ public class RuleWeightLogicFilter implements ILogicFilter<ActionAfterFilterEnti
         List<Long> weightSet = new ArrayList<>(weightAward.keySet());
         Collections.sort(weightSet);
 
-        log.info("weight set is {}", weightSet);
-
         //找到第一个比userScore小的key
         Long nextValue = weightSet.stream()
                 .filter(key -> userScore >= key)
                 .reduce((first, last) -> last)
                 .orElse(null);
 
-        log.info("user score is {}", userScore);
-
-        log.info("weight value is {}", nextValue);
-
         //如果找到了第一个比userScore小的key 接管
         if(nextValue != null){
             return ActionAfterFilterEntity.<ActionAfterFilterEntity.FilterBeforeRaffleEntity>builder()
                     .code(AfterFilterScenarioVo.TAKE_OVER.getCode())
-                    .info(AfterFilterScenarioVo.ALLOW.getInfo())
+                    .info(AfterFilterScenarioVo.TAKE_OVER.getInfo())
                     .ruleModel(DefaultLogicFactory.LogicModel.RULE_WIGHT.getCode())
                     .data(ActionAfterFilterEntity.FilterBeforeRaffleEntity.builder()
                             .strategyId(filterMatterEntity.getStrategyId())

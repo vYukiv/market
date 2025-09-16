@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 /**
@@ -16,6 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 
 @Data
 @Builder
+@Slf4j
 @NoArgsConstructor
 @AllArgsConstructor
 public class StrategyEntity {
@@ -43,6 +45,7 @@ public class StrategyEntity {
         }
         String[] ruleModels = ruleModel.split(",");
         for(String item : ruleModels){
+            log.info(item);
             if(item.equals("rule_weight")){
                 return "rule_weight";
             }

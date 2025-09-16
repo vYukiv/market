@@ -2,6 +2,7 @@ package cn.bugstack.domain.strategy.model.entity;
 
 
 import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
+import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -47,7 +48,15 @@ public class ActionAfterFilterEntity<T extends ActionAfterFilterEntity.RaffleEnt
         private Long awardId;
     }
 
+    @EqualsAndHashCode(callSuper = true)
+    @Data
+    @Slf4j
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Builder
     static public class FilterInRaffleEntity extends RaffleEntity{
+
+        private Long strategyId;
 
     }
 
