@@ -4,21 +4,16 @@ package cn.bugstack.domain.strategy.service.raffle;
 import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
-import cn.bugstack.domain.strategy.model.entity.StrategyEntity;
 import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
 import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.armory.IStrategyDispatch;
-import cn.bugstack.domain.strategy.service.rule.factory.DefaultLogicFactory;
+import cn.bugstack.domain.strategy.service.rule.chain.ILogicChain;
+import cn.bugstack.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
 import cn.bugstack.types.enums.ResponseCode;
 import cn.bugstack.types.exception.AppException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.checkerframework.checker.units.qual.A;
-import org.springframework.transaction.interceptor.RuleBasedTransactionAttribute;
-
-import javax.annotation.Resource;
-import javax.swing.*;
 
 /**
  * Description: 抽奖策略抽象类
@@ -33,10 +28,13 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
 
     private IStrategyDispatch iStrategyDispatch;
 
+    private DefaultChainFactory defaultChainFactory;
 
-    public AbstractRaffleStrategy(IStrategyRepository iStrategyRepository, IStrategyDispatch iStrategyDispatch){
+
+    public AbstractRaffleStrategy(IStrategyRepository iStrategyRepository, IStrategyDispatch iStrategyDispatch, DefaultChainFactory defaultChainFactory){
         this.iStrategyRepository = iStrategyRepository;
         this.iStrategyDispatch = iStrategyDispatch;
+        this.defaultChainFactory = defaultChainFactory;
     }
 
 
@@ -51,42 +49,46 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
             throw new AppException(ResponseCode.ILLEGAL_PARAMETER.getCode(), ResponseCode.ILLEGAL_PARAMETER.getInfo());
         }
 
-        //查询策略详情
-        StrategyEntity strategyEntity = iStrategyRepository.getStrategyEntityByStrategyId(strategyId);
+        ILogicChain iLogicChain = defaultChainFactory.openLogicChain(strategyId);
 
-        //执行抽奖前进行过滤操作
-        ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> actionAfterFilterEntity = null;
-        actionAfterFilterEntity = this.checkRaffleBeforeFilter(RaffleFactorEntity.builder().strategyId(strategyEntity.getStrategyId()).userId(userId).build(), strategyEntity.getRuleModels());
+        Long awardId = iLogicChain.logic(strategyId, userId);
 
-        //检查过滤后抽奖是否被接管
-        if(actionAfterFilterEntity.getCode().equals(AfterFilterScenarioVo.TAKE_OVER.getCode())){
-            //如果被接管 且接管类型为黑名单接管 直接ruturn接管后action的awardId
-            if(actionAfterFilterEntity.getRuleModel().equals(DefaultLogicFactory.LogicModel.RULE_BLACKLIST.getCode())){
-                return RaffleAwardEntity.builder()
-                        .awardId(actionAfterFilterEntity.getData().getAwardId())
-                        .build();
-            }
-            //如果被接管 且接管类型为权重接管 执行带权重的抽奖操作
-            else if(actionAfterFilterEntity.getRuleModel().equals(DefaultLogicFactory.LogicModel.RULE_WIGHT.getCode())){
-
-                String ruleWeightValuekey = actionAfterFilterEntity.getData().getRuleWeightValueKey();
-                log.info("weightValue is {}", ruleWeightValuekey);
-                Long awardId = iStrategyDispatch.getLotteryResult(strategyId, Integer.valueOf(ruleWeightValuekey));
-
-                return RaffleAwardEntity.builder()
-                        .awardId(awardId)
-                        .build();
-            }
-        }
-
-        //如果通过过滤器（被放行）则执行默认的抽奖操作
-        Long awardId = iStrategyDispatch.getLotteryResult(strategyId);
+//    //查询策略详情
+//    StrategyEntity strategyEntity = iStrategyRepository.getStrategyEntityByStrategyId(strategyId);
+//
+//    //执行抽奖前进行过滤操作
+//    ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> actionAfterFilterEntity = null;
+//    actionAfterFilterEntity = this.checkRaffleBeforeFilter(RaffleFactorEntity.builder().strategyId(strategyEntity.getStrategyId()).userId(userId).build(), strategyEntity.getRuleModels());
+//
+//    //检查过滤后抽奖是否被接管
+//    if(actionAfterFilterEntity.getCode().equals(AfterFilterScenarioVo.TAKE_OVER.getCode())){
+//        //如果被接管 且接管类型为黑名单接管 直接ruturn接管后action的awardId
+//        if(actionAfterFilterEntity.getRuleModel().equals(DefaultLogicFactory.LogicModel.RULE_BLACKLIST.getCode())){
+//            return RaffleAwardEntity.builder()
+//                    .awardId(actionAfterFilterEntity.getData().getAwardId())
+//                    .build();
+//        }
+//        //如果被接管 且接管类型为权重接管 执行带权重的抽奖操作
+//        else if(actionAfterFilterEntity.getRuleModel().equals(DefaultLogicFactory.LogicModel.RULE_WIGHT.getCode())){
+//
+//            String ruleWeightValuekey = actionAfterFilterEntity.getData().getRuleWeightValueKey();
+//            log.info("weightValue is {}", ruleWeightValuekey);
+//            Long awardId = iStrategyDispatch.getLotteryResult(strategyId, Integer.valueOf(ruleWeightValuekey));
+//
+//            return RaffleAwardEntity.builder()
+//                    .awardId(awardId)
+//                    .build();
+//        }
+//    }
+//
+//        //如果通过过滤器（被放行）则执行默认的抽奖操作
+//        Long awardId = iStrategyDispatch.getLotteryResult(strategyId);
 
         raffleFactorEntity.setAwardId(awardId);
 
         StrategyAwardRuleModelVO strategyAwardRuleModelVO = iStrategyRepository.getStrategyAwardRuleModelVOByStrategyIdAndAwardId(strategyId, awardId);
 
-        if(strategyAwardRuleModelVO.getRuleModels() != null) {
+        if(strategyAwardRuleModelVO.getRuleModels() != null && strategyAwardRuleModelVO.getInRaffleRuleModel().length != 0) {
 
             ActionAfterFilterEntity<ActionAfterFilterEntity.FilterInRaffleEntity> actionAfterFilterEntityIn = null;
             actionAfterFilterEntityIn = checkRaffleInFilter(raffleFactorEntity, strategyAwardRuleModelVO.getInRaffleRuleModel());

@@ -1,4 +1,4 @@
-package cn.bugstack.domain.strategy.service.rule.impl;
+package cn.bugstack.domain.strategy.service.rule.filter;
 
 
 import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
@@ -6,8 +6,7 @@ import cn.bugstack.domain.strategy.model.entity.FilterMatterEntity;
 import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.annotation.LogicStrategy;
-import cn.bugstack.domain.strategy.service.rule.ILogicFilter;
-import cn.bugstack.domain.strategy.service.rule.factory.DefaultLogicFactory;
+import cn.bugstack.domain.strategy.service.rule.filter.factory.DefaultLogicFactory;
 import cn.bugstack.types.common.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

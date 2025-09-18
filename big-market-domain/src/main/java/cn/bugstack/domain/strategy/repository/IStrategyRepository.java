@@ -33,5 +33,7 @@ public interface IStrategyRepository {
 
     String getStrategyRuleValue(Long strategyId, Long awardId, String ruleModel);
 
+    String getStrategyRuleValue(Long strategyId, String ruleModel);
+
     StrategyAwardRuleModelVO getStrategyAwardRuleModelVOByStrategyIdAndAwardId(Long strategyId, Long awardId);
 }

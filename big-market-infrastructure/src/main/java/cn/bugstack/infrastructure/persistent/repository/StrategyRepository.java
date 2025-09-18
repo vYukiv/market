@@ -140,6 +140,14 @@ public class StrategyRepository implements IStrategyRepository {
     }
 
     @Override
+    public String getStrategyRuleValue(Long strategyId, String ruleModel){
+        StrategyRule strategyRule = new StrategyRule();
+        strategyRule.setStrategyId(strategyId);
+        strategyRule.setRuleModel(ruleModel);
+        return iStrategyRuleDao.queryStrategyRuleValue(strategyRule);
+    }
+
+    @Override
     public StrategyAwardRuleModelVO getStrategyAwardRuleModelVOByStrategyIdAndAwardId(Long strategyId, Long awardId){
         String ruleModels = iStrategyAwardDao.queryStrategyAwardRuleModelVOByStrategyIdAndAwardId(StrategyAward.builder()
                         .strategyId(strategyId)
