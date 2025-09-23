@@ -4,12 +4,12 @@ package cn.bugstack.domain.strategy.service.raffle;
 import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
+import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
 import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.armory.IStrategyDispatch;
-import cn.bugstack.domain.strategy.service.rule.chain.ILogicChain;
 import cn.bugstack.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
+import cn.bugstack.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
 import cn.bugstack.types.enums.ResponseCode;
 import cn.bugstack.types.exception.AppException;
 import lombok.extern.slf4j.Slf4j;
@@ -24,17 +24,20 @@ import org.apache.commons.lang3.StringUtils;
 @Slf4j
 public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
 
-    private IStrategyRepository iStrategyRepository;
+    protected IStrategyRepository iStrategyRepository;
 
-    private IStrategyDispatch iStrategyDispatch;
+    protected IStrategyDispatch iStrategyDispatch;
 
-    private DefaultChainFactory defaultChainFactory;
+    protected DefaultChainFactory defaultChainFactory;
+
+    protected DefaultTreeFactory defaultTreeFactory;
 
 
-    public AbstractRaffleStrategy(IStrategyRepository iStrategyRepository, IStrategyDispatch iStrategyDispatch, DefaultChainFactory defaultChainFactory){
+    public AbstractRaffleStrategy(IStrategyRepository iStrategyRepository, IStrategyDispatch iStrategyDispatch, DefaultChainFactory defaultChainFactory,DefaultTreeFactory defaultTreeFactory){
         this.iStrategyRepository = iStrategyRepository;
         this.iStrategyDispatch = iStrategyDispatch;
         this.defaultChainFactory = defaultChainFactory;
+        this.defaultTreeFactory  = defaultTreeFactory;
     }
 
 
@@ -49,9 +52,26 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
             throw new AppException(ResponseCode.ILLEGAL_PARAMETER.getCode(), ResponseCode.ILLEGAL_PARAMETER.getInfo());
         }
 
-        ILogicChain iLogicChain = defaultChainFactory.openLogicChain(strategyId);
+        log.info("抽奖前责任链检查");
+        //抽奖前责任链检查
+        DefaultChainFactory.StrategyAwardVO strategyAwardAfterChain = this.chainCheck(strategyId, userId);
 
-        Long awardId = iLogicChain.logic(strategyId, userId);
+        if(!strategyAwardAfterChain.getRuleModel().equals(DefaultChainFactory.RuleModel.RULE_DEFAULT.getCode())){
+            return RaffleAwardEntity.builder()
+                    .awardId(strategyAwardAfterChain.getAwardId())
+                    .build();
+        }
+
+        log.info("已得到抽奖结果，进入决策树检查");
+        //拿到抽奖结果后进入决策树检查
+        Long awardId = strategyAwardAfterChain.getAwardId();
+        DefaultTreeFactory.StrategyAwardVO strategyAwardAfterTree = this.treeCheck(strategyId, userId, awardId);
+
+        awardId = strategyAwardAfterTree.getAwardId();
+
+//        ILogicChain iLogicChain = defaultChainFactory.openLogicChain(strategyId);
+//
+//        Long awardId = iLogicChain.logic(strategyId, userId);
 
 //    //查询策略详情
 //    StrategyEntity strategyEntity = iStrategyRepository.getStrategyEntityByStrategyId(strategyId);
@@ -83,23 +103,23 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
 //
 //        //如果通过过滤器（被放行）则执行默认的抽奖操作
 //        Long awardId = iStrategyDispatch.getLotteryResult(strategyId);
-
-        raffleFactorEntity.setAwardId(awardId);
-
-        StrategyAwardRuleModelVO strategyAwardRuleModelVO = iStrategyRepository.getStrategyAwardRuleModelVOByStrategyIdAndAwardId(strategyId, awardId);
-
-        if(strategyAwardRuleModelVO.getRuleModels() != null && strategyAwardRuleModelVO.getInRaffleRuleModel().length != 0) {
-
-            ActionAfterFilterEntity<ActionAfterFilterEntity.FilterInRaffleEntity> actionAfterFilterEntityIn = null;
-            actionAfterFilterEntityIn = checkRaffleInFilter(raffleFactorEntity, strategyAwardRuleModelVO.getInRaffleRuleModel());
-
-            if (AfterFilterScenarioVo.TAKE_OVER.getCode().equals(actionAfterFilterEntityIn.getCode())) {
-                log.info("【临时日志】中奖中规则拦截，通过抽奖后规则 rule_luck_award 走兜底奖励。");
-                return RaffleAwardEntity.builder()
-                        .awardDesc("中奖中规则拦截，通过抽奖后规则 rule_luck_award 走兜底奖励。")
-                        .build();
-            }
-        }
+//
+//        raffleFactorEntity.setAwardId(awardId);
+//
+//        StrategyAwardRuleModelVO strategyAwardRuleModelVO = iStrategyRepository.getStrategyAwardRuleModelVOByStrategyIdAndAwardId(strategyId, awardId);
+//
+//        if(strategyAwardRuleModelVO.getRuleModels() != null && strategyAwardRuleModelVO.getInRaffleRuleModel().length != 0) {
+//
+//            ActionAfterFilterEntity<ActionAfterFilterEntity.FilterInRaffleEntity> actionAfterFilterEntityIn = null;
+//            actionAfterFilterEntityIn = checkRaffleInFilter(raffleFactorEntity, strategyAwardRuleModelVO.getInRaffleRuleModel());
+//
+//            if (AfterFilterScenarioVO.TAKE_OVER.getCode().equals(actionAfterFilterEntityIn.getCode())) {
+//                log.info("【临时日志】中奖中规则拦截，通过抽奖后规则 rule_luck_award 走兜底奖励。");
+//                return RaffleAwardEntity.builder()
+//                        .awardDesc("中奖中规则拦截，通过抽奖后规则 rule_luck_award 走兜底奖励。")
+//                        .build();
+//            }
+//        }
 
         return RaffleAwardEntity.builder()
                 .awardId(awardId)
@@ -113,4 +133,8 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
     protected abstract ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> checkRaffleBeforeFilter(RaffleFactorEntity build, String ...logics);
 
     protected abstract ActionAfterFilterEntity<ActionAfterFilterEntity.FilterInRaffleEntity> checkRaffleInFilter(RaffleFactorEntity build, String ...logics);
+
+    protected abstract DefaultChainFactory.StrategyAwardVO chainCheck(Long strategyId, String userId);
+
+    protected abstract DefaultTreeFactory.StrategyAwardVO treeCheck(Long strategyId, String userId, Long awardId);
 }

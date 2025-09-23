@@ -18,9 +18,9 @@ import java.util.Map;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RuleTreeVo {
+public class RuleTreeVO {
 
-    private Integer treeId;
+    private String treeId;
 
     private String treeName;
 
@@ -30,6 +30,6 @@ public class RuleTreeVo {
     private String treeRootNode;
 
     //规则与节点映射map
-    Map<String, RuleTreeNodeVo> treeNodeMap;
+    Map<String, RuleTreeNodeVO> treeNodeMap;
 
 }

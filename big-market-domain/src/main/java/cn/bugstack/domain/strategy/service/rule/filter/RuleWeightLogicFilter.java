@@ -3,7 +3,7 @@ package cn.bugstack.domain.strategy.service.rule.filter;
 
 import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
 import cn.bugstack.domain.strategy.model.entity.FilterMatterEntity;
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
+import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.annotation.LogicStrategy;
 import cn.bugstack.domain.strategy.service.rule.filter.factory.DefaultLogicFactory;
@@ -43,8 +43,8 @@ public class RuleWeightLogicFilter implements ILogicFilter<ActionAfterFilterEnti
         //如果没有rule_weight规则（ruleValue为空） 直接放行
         if(weightAward == null || weightAward.isEmpty()){
             return ActionAfterFilterEntity.<ActionAfterFilterEntity.FilterBeforeRaffleEntity>builder()
-                    .code(AfterFilterScenarioVo.ALLOW.getCode())
-                    .info(AfterFilterScenarioVo.ALLOW.getInfo())
+                    .code(AfterFilterScenarioVO.ALLOW.getCode())
+                    .info(AfterFilterScenarioVO.ALLOW.getInfo())
                     .build();
         }
 
@@ -61,8 +61,8 @@ public class RuleWeightLogicFilter implements ILogicFilter<ActionAfterFilterEnti
         //如果找到了第一个比userScore小的key 接管
         if(nextValue != null){
             return ActionAfterFilterEntity.<ActionAfterFilterEntity.FilterBeforeRaffleEntity>builder()
-                    .code(AfterFilterScenarioVo.TAKE_OVER.getCode())
-                    .info(AfterFilterScenarioVo.TAKE_OVER.getInfo())
+                    .code(AfterFilterScenarioVO.TAKE_OVER.getCode())
+                    .info(AfterFilterScenarioVO.TAKE_OVER.getInfo())
                     .ruleModel(DefaultLogicFactory.LogicModel.RULE_WIGHT.getCode())
                     .data(ActionAfterFilterEntity.FilterBeforeRaffleEntity.builder()
                             .strategyId(filterMatterEntity.getStrategyId())
@@ -73,8 +73,8 @@ public class RuleWeightLogicFilter implements ILogicFilter<ActionAfterFilterEnti
 
         //找不到第一个比userScore小的key 放行
         return ActionAfterFilterEntity.<ActionAfterFilterEntity.FilterBeforeRaffleEntity>builder()
-                .code(AfterFilterScenarioVo.ALLOW.getCode())
-                .info(AfterFilterScenarioVo.ALLOW.getInfo())
+                .code(AfterFilterScenarioVO.ALLOW.getCode())
+                .info(AfterFilterScenarioVO.ALLOW.getInfo())
                 .build();
 
     }

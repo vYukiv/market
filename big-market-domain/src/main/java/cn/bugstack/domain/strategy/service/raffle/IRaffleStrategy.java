@@ -3,6 +3,7 @@ package cn.bugstack.domain.strategy.service.raffle;
 
 import cn.bugstack.domain.strategy.model.entity.RaffleAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
+import cn.bugstack.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
 
 /**
  * Description: 抽奖策略接口

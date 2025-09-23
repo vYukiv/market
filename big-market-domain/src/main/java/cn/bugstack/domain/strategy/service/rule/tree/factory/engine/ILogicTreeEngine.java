@@ -11,5 +11,5 @@ import cn.bugstack.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
 
 public interface ILogicTreeEngine {
 
-    DefaultTreeFactory.StrategyAwardData process(Long strategyId, String userId, Long awardId);
+    DefaultTreeFactory.StrategyAwardVO process(Long strategyId, String userId, Long awardId);
 }

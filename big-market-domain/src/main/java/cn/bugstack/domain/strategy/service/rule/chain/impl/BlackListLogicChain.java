@@ -3,6 +3,7 @@ package cn.bugstack.domain.strategy.service.rule.chain.impl;
 
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.rule.chain.AbstractLogicChain;
+import cn.bugstack.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
 import cn.bugstack.types.common.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -22,7 +23,7 @@ public class BlackListLogicChain extends AbstractLogicChain {
     @Resource
     private IStrategyRepository iStrategyRepository;
 
-    public Long logic(Long strategyId, String userId){
+    public DefaultChainFactory.StrategyAwardVO logic(Long strategyId, String userId){
 
         String ruleValue = iStrategyRepository.getStrategyRuleValue(strategyId, this.ruleModel());
 
@@ -35,7 +36,10 @@ public class BlackListLogicChain extends AbstractLogicChain {
         for(String blackUserId : blackList){
             if(blackUserId.equals(userId)){
                 log.info("黑名单责任链节点接管");
-                return awardId;
+                return DefaultChainFactory.StrategyAwardVO.builder()
+                        .awardId(awardId)
+                        .ruleModel(ruleModel())
+                        .build();
             }
         }
 

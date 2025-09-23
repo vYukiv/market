@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * Description: 决策树节点间连接类
@@ -17,17 +16,17 @@ import lombok.extern.slf4j.Slf4j;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RuleTreeNodeLineVo {
+public class RuleTreeNodeLineVO {
 
-    private Integer treeId;
+    private String treeId;
 
     private String ruleNodeFrom;
 
     private String ruleNodeTo;
 
-    private RuleLimitTypeVo ruleLimitType;
+    private RuleLimitTypeVO ruleLimitType;
 
-    private AfterFilterScenarioVo afterFilterScenarioVo;
+    private AfterFilterScenarioVO afterFilterScenarioVo;
 
 
 }

@@ -3,6 +3,7 @@ package cn.bugstack.domain.strategy.service.rule.chain.impl;
 
 import cn.bugstack.domain.strategy.service.armory.IStrategyDispatch;
 import cn.bugstack.domain.strategy.service.rule.chain.AbstractLogicChain;
+import cn.bugstack.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -21,15 +22,19 @@ public class DefaultLogicChain extends AbstractLogicChain {
     @Resource
     IStrategyDispatch iStrategyDispatch;
 
-    public Long logic(Long strategyId, String userId){
+    public DefaultChainFactory.StrategyAwardVO logic(Long strategyId, String userId){
 
         log.info("默认操作责任链节点接管");
-        return iStrategyDispatch.getLotteryResult(strategyId);
+        Long awardId = iStrategyDispatch.getLotteryResult(strategyId);
+        return DefaultChainFactory.StrategyAwardVO.builder()
+                .awardId(awardId)
+                .ruleModel(ruleModel())
+                .build();
 
     }
 
     public String ruleModel(){
-        return "default";
+        return "rule_default";
     }
 
 }

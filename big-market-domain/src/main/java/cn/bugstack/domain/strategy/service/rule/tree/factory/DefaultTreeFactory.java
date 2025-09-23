@@ -1,9 +1,8 @@
 package cn.bugstack.domain.strategy.service.rule.tree.factory;
 
 
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
-import cn.bugstack.domain.strategy.model.vo.RuleTreeNodeVo;
-import cn.bugstack.domain.strategy.model.vo.RuleTreeVo;
+import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
+import cn.bugstack.domain.strategy.model.vo.RuleTreeVO;
 import cn.bugstack.domain.strategy.service.rule.tree.ILogicTree;
 import cn.bugstack.domain.strategy.service.rule.tree.factory.engine.ILogicTreeEngine;
 import cn.bugstack.domain.strategy.service.rule.tree.factory.engine.impl.LogicTreeEngine;
@@ -24,7 +23,7 @@ import java.util.Map;
 
 @Service
 @Slf4j
-
+@Data
 public class DefaultTreeFactory {
 
     private Map<String, ILogicTree> iLogicTreeNodeGroup;
@@ -33,7 +32,7 @@ public class DefaultTreeFactory {
         this.iLogicTreeNodeGroup = iLogicTreeNodeGroup;
     }
 
-    public ILogicTreeEngine openRuleTree(RuleTreeVo ruleTreeVo){
+    public ILogicTreeEngine openRuleTree(RuleTreeVO ruleTreeVo){
         return new LogicTreeEngine(iLogicTreeNodeGroup, ruleTreeVo);
     }
 
@@ -41,7 +40,7 @@ public class DefaultTreeFactory {
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class StrategyAwardData{
+    public static class StrategyAwardVO{
 
         private Long awardId;
 
@@ -52,10 +51,14 @@ public class DefaultTreeFactory {
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class ActionAfterTreeNode{
+    public static class AftercheckVO {
 
-        private StrategyAwardData strategyAwardData;
+        private StrategyAwardVO strategyAwardVO;
 
-        private AfterFilterScenarioVo afterFilterScenarioVo;
+        private AfterFilterScenarioVO afterFilterScenarioVo;
+
     }
+
+
+
 }

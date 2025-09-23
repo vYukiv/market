@@ -33,7 +33,6 @@ public class StrategyArmoryTest {
 
     @Test
     public void lotteryTest(){
-
         Long strategyId = 10001L;
         iStrategyArmory.assembleLotteryStrategy(strategyId);
     }

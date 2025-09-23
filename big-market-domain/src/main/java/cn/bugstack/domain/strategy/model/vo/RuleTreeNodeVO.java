@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * Description: 决策树节点类
@@ -19,15 +18,15 @@ import java.util.Map;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RuleTreeNodeVo {
+public class RuleTreeNodeVO {
 
-    private Integer treeId;
+    private String treeId;
 
     private String ruleKey;
 
     private String ruleDesc;
 
-    private String ruleVale;
+    private String ruleValue;
 
-    List<RuleTreeNodeLineVo> treeNodeLineVoList;
+    List<RuleTreeNodeLineVO> treeNodeLineVOList;
 }

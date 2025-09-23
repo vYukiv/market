@@ -11,7 +11,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum RuleLimitTypeVo {
+public enum RuleLimitTypeVO {
 
     EQUAL(1, "等于"),
     GT(2, "大于"),

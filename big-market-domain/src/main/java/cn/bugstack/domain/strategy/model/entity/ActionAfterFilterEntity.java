@@ -1,8 +1,7 @@
 package cn.bugstack.domain.strategy.model.entity;
 
 
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
-import cn.bugstack.domain.strategy.repository.IStrategyRepository;
+import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,9 +18,9 @@ import lombok.extern.slf4j.Slf4j;
 @Builder
 public class ActionAfterFilterEntity<T extends ActionAfterFilterEntity.RaffleEntity> {
 
-    private String code = AfterFilterScenarioVo.ALLOW.getCode();
+    private String code = AfterFilterScenarioVO.ALLOW.getCode();
 
-    private String info = AfterFilterScenarioVo.ALLOW.getInfo();
+    private String info = AfterFilterScenarioVO.ALLOW.getInfo();
 
     private String ruleModel;
 

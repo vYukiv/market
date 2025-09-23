@@ -3,7 +3,7 @@ package cn.bugstack.domain.strategy.service.rule.filter;
 
 import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
 import cn.bugstack.domain.strategy.model.entity.FilterMatterEntity;
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
+import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.annotation.LogicStrategy;
 import cn.bugstack.domain.strategy.service.rule.filter.factory.DefaultLogicFactory;
@@ -50,16 +50,16 @@ public class RuleBlackListLogicFilter implements ILogicFilter<ActionAfterFilterE
                                 .strategyId(filterMatterEntity.getStrategyId())
                                 .awardId(awardId)
                                 .build())
-                        .code(AfterFilterScenarioVo.TAKE_OVER.getCode())
-                        .info(AfterFilterScenarioVo.TAKE_OVER.getInfo())
+                        .code(AfterFilterScenarioVO.TAKE_OVER.getCode())
+                        .info(AfterFilterScenarioVO.TAKE_OVER.getInfo())
                         .build();
 
             }
         }
 
         return  ActionAfterFilterEntity.<ActionAfterFilterEntity.FilterBeforeRaffleEntity>builder()
-                .code(AfterFilterScenarioVo.ALLOW.getCode())
-                .info(AfterFilterScenarioVo.ALLOW.getInfo())
+                .code(AfterFilterScenarioVO.ALLOW.getCode())
+                .info(AfterFilterScenarioVO.ALLOW.getInfo())
                 .build();
 
     }

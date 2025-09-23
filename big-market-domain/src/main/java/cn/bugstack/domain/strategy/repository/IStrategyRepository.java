@@ -4,7 +4,9 @@ package cn.bugstack.domain.strategy.repository;
 import cn.bugstack.domain.strategy.model.entity.StrategyAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.StrategyEntity;
 import cn.bugstack.domain.strategy.model.entity.StrategyRuleEntity;
+import cn.bugstack.domain.strategy.model.vo.RuleTreeVO;
 import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
+import cn.bugstack.domain.strategy.model.vo.StrategyAwardVO;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -36,4 +38,16 @@ public interface IStrategyRepository {
     String getStrategyRuleValue(Long strategyId, String ruleModel);
 
     StrategyAwardRuleModelVO getStrategyAwardRuleModelVOByStrategyIdAndAwardId(Long strategyId, Long awardId);
+
+    RuleTreeVO getRuleTreeVOByTreeId(String treeId);
+
+    void cacheStrategyAwardStock(List<StrategyAwardEntity> strategyAwardEntities);
+
+    boolean substractAwardStock(String cacheKey);
+
+    void sendStrategyAwardConsumeQueue(StrategyAwardVO strategyAwardVO);
+
+    StrategyAwardVO takeStrategyAwardQueueValue();
+
+    void updateAwardStock(Long strategyId, Long AwardId);
 }

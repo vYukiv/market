@@ -19,4 +19,6 @@ public interface IStrategyDispatch {
 
     Long getLotteryResult(Long strategyId, Integer weight);
 
+    boolean substractAwardStock(String cacheKey);
+
 }

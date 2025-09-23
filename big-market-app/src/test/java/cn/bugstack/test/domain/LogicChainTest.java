@@ -4,6 +4,7 @@ package cn.bugstack.test.domain;
 import cn.bugstack.domain.strategy.service.rule.chain.ILogicChain;
 import cn.bugstack.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
 import cn.bugstack.domain.strategy.service.rule.chain.impl.WeightLogicChain;
+import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -32,8 +33,8 @@ public class LogicChainTest {
     @Test
     public void test_LogicChain_rule_blacklist() {
         ILogicChain logicChain = defaultChainFactory.openLogicChain(10001L);
-        Long awardId = logicChain.logic(10001L,"user001");
-        log.info("测试结果：{}", awardId);
+        DefaultChainFactory.StrategyAwardVO strategyAwardVO = logicChain.logic(10001L,"user001");
+        log.info("测试结果：{}", JSON.toJSONString(strategyAwardVO));
     }
 
     @Test
@@ -42,16 +43,16 @@ public class LogicChainTest {
         ReflectionTestUtils.setField(ruleWeightLogicChain, "userScore", 4900L);
 
         ILogicChain logicChain = defaultChainFactory.openLogicChain(10001L);
-        Long awardId = logicChain.logic(10001L,"xiaofuge");
-        log.info("测试结果：{}", awardId);
+        DefaultChainFactory.StrategyAwardVO strategyAwardVO = logicChain.logic(10001L,"xiaofuge");
+        log.info("测试结果：{}", JSON.toJSONString(strategyAwardVO));
     }
 
     @Test
     public void test_LogicChain_rule_default() {
         ReflectionTestUtils.setField(ruleWeightLogicChain, "userScore", 1000L);
         ILogicChain logicChain = defaultChainFactory.openLogicChain(10001L);
-        Long awardId = logicChain.logic(10001L, "xiaofuge");
-        log.info("测试结果：{}", awardId);
+        DefaultChainFactory.StrategyAwardVO strategyAwardVO = logicChain.logic(10001L, "xiaofuge");
+        log.info("测试结果：{}", JSON.toJSONString(strategyAwardVO));
     }
 
 }

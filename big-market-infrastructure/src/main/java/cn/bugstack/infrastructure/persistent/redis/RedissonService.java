@@ -1,6 +1,7 @@
 package cn.bugstack.infrastructure.persistent.redis;
 
 import org.redisson.api.*;
+import org.springframework.data.mapping.AccessOptions;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -150,5 +151,19 @@ public class RedissonService implements IRedisService {
         return redissonClient.getBloomFilter(key);
     }
 
+    @Override
+    public Long getAtomicLong(String key){
+        return redissonClient.getAtomicLong(key).get();
+    }
+
+    @Override
+    public void setAtomicLong(String key, Integer value){
+        redissonClient.getAtomicLong(key).set(value);
+    }
+
+    @Override
+    public boolean setNx(String surplusLockKey){
+        return redissonClient.getBucket(surplusLockKey).setIfAbsent("lock");
+    }
 
 }

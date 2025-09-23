@@ -4,6 +4,7 @@ package cn.bugstack.domain.strategy.service.rule.chain.impl;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.armory.IStrategyDispatch;
 import cn.bugstack.domain.strategy.service.rule.chain.AbstractLogicChain;
+import cn.bugstack.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
 import cn.bugstack.types.common.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -29,7 +30,7 @@ public class WeightLogicChain extends AbstractLogicChain {
     @Resource
     private IStrategyDispatch iStrategyDispatch;
 
-    public Long logic(Long strategyId, String userId){
+    public DefaultChainFactory.StrategyAwardVO logic(Long strategyId, String userId){
 
         String ruleValue = iStrategyRepository.getStrategyRuleValue(strategyId, this.ruleModel());
 
@@ -53,7 +54,11 @@ public class WeightLogicChain extends AbstractLogicChain {
         if(nextValue != null){
 
             log.info("权重责任链节点接管");
-            return iStrategyDispatch.getLotteryResult(strategyId, nextValue.intValue());
+            Long awardId = iStrategyDispatch.getLotteryResult(strategyId, nextValue.intValue());
+            return DefaultChainFactory.StrategyAwardVO.builder()
+                    .awardId(awardId)
+                    .ruleModel(ruleModel())
+                    .build();
         }
 
         log.info("权重责任链节点放行");

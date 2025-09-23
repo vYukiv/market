@@ -4,27 +4,29 @@ package cn.bugstack.infrastructure.persistent.repository;
 import cn.bugstack.domain.strategy.model.entity.StrategyAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.StrategyEntity;
 import cn.bugstack.domain.strategy.model.entity.StrategyRuleEntity;
-import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
+import cn.bugstack.domain.strategy.model.vo.*;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
-import cn.bugstack.infrastructure.persistent.dao.IStrategyAwardDao;
-import cn.bugstack.infrastructure.persistent.dao.IStrategyDao;
-import cn.bugstack.infrastructure.persistent.dao.IStrategyRuleDao;
-import cn.bugstack.infrastructure.persistent.po.Strategy;
-import cn.bugstack.infrastructure.persistent.po.StrategyAward;
-import cn.bugstack.infrastructure.persistent.po.StrategyRule;
+import cn.bugstack.infrastructure.persistent.dao.*;
+import cn.bugstack.infrastructure.persistent.po.*;
 import cn.bugstack.infrastructure.persistent.redis.RedissonService;
 import cn.bugstack.types.common.Constants;
 import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
+import org.checkerframework.checker.units.qual.Volume;
+import org.redisson.api.RBlockingDeque;
+import org.redisson.api.RBlockingQueue;
+import org.redisson.api.RDelayedQueue;
 import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Description: 策略仓储层实现
@@ -43,6 +45,15 @@ public class StrategyRepository implements IStrategyRepository {
 
     @Resource
     private IStrategyRuleDao iStrategyRuleDao;
+
+    @Resource
+    private IRuleTreeDao iRuleTreeDao;
+
+    @Resource
+    private IRuleTreeNodeDao iRuleTreeNodeDao;
+
+    @Resource
+    private IRuleTreeNodeLineDao iRuleTreeNodeLineDao;
 
     @Resource
     private RedissonService redissonService;
@@ -158,6 +169,112 @@ public class StrategyRepository implements IStrategyRepository {
                 .ruleModels(ruleModels)
                 .build();
     }
+    @Override
+    public RuleTreeVO getRuleTreeVOByTreeId(String treeId){
 
+        // 优先从缓存获取
+        String cacheKey = Constants.RedisKey.RULE_TREE_VO_KEY + treeId;
+        RuleTreeVO ruleTreeVOCache = redissonService.getValue(cacheKey);
+        if (null != ruleTreeVOCache) return ruleTreeVOCache;
+
+        // 从数据库获取
+        RuleTree ruleTree = iRuleTreeDao.queryRuleTreeByTreeId(treeId);
+        List<RuleTreeNode> ruleTreeNodes = iRuleTreeNodeDao.queryRuleTreeNodeListByTreeId(treeId);
+        List<RuleTreeNodeLine> ruleTreeNodeLines = iRuleTreeNodeLineDao.queryRuleTreeNodeLineListByTreeId(treeId);
+
+        // 1. tree node line 转换Map结构
+        Map<String, List<RuleTreeNodeLineVO>> ruleTreeNodeLineMap = new HashMap<>();
+        for (RuleTreeNodeLine ruleTreeNodeLine : ruleTreeNodeLines) {
+            RuleTreeNodeLineVO ruleTreeNodeLineVO = RuleTreeNodeLineVO.builder()
+                    .treeId(ruleTreeNodeLine.getTreeId())
+                    .ruleNodeFrom(ruleTreeNodeLine.getTreeNodeFrom())
+                    .ruleNodeTo(ruleTreeNodeLine.getTreeNodeTo())
+                    .ruleLimitType(RuleLimitTypeVO.valueOf(ruleTreeNodeLine.getRuleLimitType()))
+                    .afterFilterScenarioVo(AfterFilterScenarioVO.valueOf(ruleTreeNodeLine.getRuleLimitValue()))
+                    .build();
+
+            List<RuleTreeNodeLineVO> ruleTreeNodeLineVOList = ruleTreeNodeLineMap.computeIfAbsent(ruleTreeNodeLine.getTreeNodeFrom(), k -> new ArrayList<>());
+            ruleTreeNodeLineVOList.add(ruleTreeNodeLineVO);
+        }
+
+        // 2. tree node 转换为Map结构
+        Map<String, RuleTreeNodeVO> treeNodeMap = new HashMap<>();
+        for (RuleTreeNode ruleTreeNode : ruleTreeNodes) {
+            RuleTreeNodeVO ruleTreeNodeVO = RuleTreeNodeVO.builder()
+                    .treeId(ruleTreeNode.getTreeId())
+                    .ruleKey(ruleTreeNode.getRuleKey())
+                    .ruleDesc(ruleTreeNode.getRuleDesc())
+                    .ruleValue(ruleTreeNode.getRuleValue())
+                    .treeNodeLineVOList(ruleTreeNodeLineMap.get(ruleTreeNode.getRuleKey()))
+                    .build();
+            treeNodeMap.put(ruleTreeNode.getRuleKey(), ruleTreeNodeVO);
+        }
+
+        // 3. 构建 Rule Tree
+        RuleTreeVO ruleTreeVODB = RuleTreeVO.builder()
+                .treeId(ruleTree.getTreeId())
+                .treeName(ruleTree.getTreeName())
+                .treeDesc(ruleTree.getTreeDesc())
+                .treeRootNode(ruleTree.getTreeRootNodeKey())
+                .treeNodeMap(treeNodeMap)
+                .build();
+
+        redissonService.setValue(cacheKey, ruleTreeVODB);
+        return ruleTreeVODB;
+    }
+
+    public void cacheStrategyAwardStock(List<StrategyAwardEntity> strategyAwardEntities){
+
+        for(StrategyAwardEntity strategyAward : strategyAwardEntities){
+            String cacheKey = Constants.RedisKey.STRATEGY_AWARD_STOCK_KEY + strategyAward.getStrategyId() + Constants.UNDERLINE + strategyAward.getAwardId();
+            if (redissonService.isExists(cacheKey)) return;
+            redissonService.setAtomicLong(cacheKey, strategyAward.getAwardCount());
+        }
+    }
+
+
+    public boolean substractAwardStock(String cacheKey) {
+
+        long surplus = redissonService.decr(cacheKey);
+
+        if (surplus < 0) {
+            redissonService.setValue(cacheKey, 0);
+            return false;
+        }
+
+        String surplusLockKey = cacheKey + surplus;
+        boolean lock = redissonService.setNx(surplusLockKey);
+
+        if (!lock) {
+            log.info("策略奖品加锁失败{}", surplus);
+        }
+
+        return lock;
+    }
+
+    public void sendStrategyAwardConsumeQueue(StrategyAwardVO strategyAwardVO){
+
+        String cacheKey = Constants.RedisKey.STATEGY_AWARD_STOCK_QUEUE_KEY;
+
+        RBlockingQueue<StrategyAwardVO> blockingDeque = redissonService.getBlockingQueue(cacheKey);
+        RDelayedQueue<StrategyAwardVO> delayedQueue = redissonService.getDelayedQueue(blockingDeque);
+
+        delayedQueue.offer(strategyAwardVO, 3, TimeUnit.SECONDS);
+    }
+
+    public StrategyAwardVO takeStrategyAwardQueueValue(){
+
+        String cacheKey = Constants.RedisKey.STATEGY_AWARD_STOCK_QUEUE_KEY;
+        RBlockingQueue<StrategyAwardVO> blockingQueue = redissonService.getBlockingQueue(cacheKey);
+        return blockingQueue.poll();
+
+    }
+
+    public void updateAwardStock(Long strategyId, Long awardId){
+        StrategyAward strategyAward = new StrategyAward();
+        strategyAward.setStrategyId(strategyId);
+        strategyAward.setAwardId(awardId);
+        iStrategyAwardDao.updateStrategyAwardStock(strategyAward);
+    }
 
 }

@@ -47,6 +47,8 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
         //获取策略实体
         StrategyEntity strategyEntity = iStrategyRepository.getStrategyEntityByStrategyId(strategyId);
 
+        this.cacheStrategyAwardStock(strategyAwardEntities);
+
         log.info(strategyEntity.getWeight());
         if(strategyEntity.getWeight() == null) return true;
 
@@ -131,6 +133,25 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
         Integer range = iStrategyRepository.getRateRange(strategyId);
         return iStrategyRepository.getLotteryResultAwardId(key, new SecureRandom().nextInt(range));
     }
+
+    @Override
+    public void cacheStrategyAwardStock(List<StrategyAwardEntity> strategyAwardEntities){
+
+        iStrategyRepository.cacheStrategyAwardStock(strategyAwardEntities);
+
+    }
+
+    @Override
+    public boolean substractAwardStock(String cacheKey){
+
+        boolean result = iStrategyRepository.substractAwardStock(cacheKey);
+
+        return result;
+    }
+
+
+
+
 
 
 }

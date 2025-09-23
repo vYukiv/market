@@ -1,6 +1,8 @@
 package cn.bugstack.domain.strategy.service.rule.chain;
 
 
+import cn.bugstack.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
+
 /**
  * Description: 责任链接口
  * Author: yuki
@@ -9,7 +11,7 @@ package cn.bugstack.domain.strategy.service.rule.chain;
 
 public interface ILogicChain {
 
-    Long logic(Long strategyId, String userId);
+    DefaultChainFactory.StrategyAwardVO logic(Long strategyId, String userId);
 
     ILogicChain appendNext(ILogicChain iLogicChain);
 

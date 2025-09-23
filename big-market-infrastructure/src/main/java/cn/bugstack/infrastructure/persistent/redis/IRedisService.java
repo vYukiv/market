@@ -231,5 +231,9 @@ public interface IRedisService {
     <K, V> RMap<K, V> getMap(String key);
 
 
+    Long getAtomicLong(String key);
 
+    void setAtomicLong(String key, Integer value);
+
+    boolean setNx(String surplusLockKey);
 }

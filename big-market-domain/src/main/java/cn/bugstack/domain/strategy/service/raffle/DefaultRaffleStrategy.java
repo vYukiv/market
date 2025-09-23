@@ -4,12 +4,17 @@ package cn.bugstack.domain.strategy.service.raffle;
 import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
 import cn.bugstack.domain.strategy.model.entity.FilterMatterEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVo;
+import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
+import cn.bugstack.domain.strategy.model.vo.RuleTreeVO;
+import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.armory.IStrategyDispatch;
+import cn.bugstack.domain.strategy.service.rule.chain.ILogicChain;
 import cn.bugstack.domain.strategy.service.rule.filter.ILogicFilter;
 import cn.bugstack.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
 import cn.bugstack.domain.strategy.service.rule.filter.factory.DefaultLogicFactory;
+import cn.bugstack.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
+import cn.bugstack.domain.strategy.service.rule.tree.factory.engine.ILogicTreeEngine;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -33,9 +38,8 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy{
     @Resource
     private DefaultLogicFactory defaultLogicFactory;
 
-
-    public DefaultRaffleStrategy(IStrategyRepository iStrategyRepository, IStrategyDispatch iStrategyDispatch, DefaultChainFactory defaultChainFactory){
-        super(iStrategyRepository, iStrategyDispatch, defaultChainFactory);
+    public DefaultRaffleStrategy(IStrategyRepository iStrategyRepository, IStrategyDispatch iStrategyDispatch, DefaultChainFactory defaultChainFactory, DefaultTreeFactory defaultTreeFactory){
+        super(iStrategyRepository, iStrategyDispatch, defaultChainFactory, defaultTreeFactory);
     }
 
 
@@ -64,7 +68,7 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy{
             ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> actionAfterFilterEntity = logicFilter.filter(filterMatterEntity);
 
             //如果过滤结果不为放行，直接返回过滤结果
-            if(!AfterFilterScenarioVo.ALLOW.getCode().equals(actionAfterFilterEntity.getCode())) {
+            if(!AfterFilterScenarioVO.ALLOW.getCode().equals(actionAfterFilterEntity.getCode())) {
                 return actionAfterFilterEntity;
             }
         }
@@ -88,7 +92,7 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy{
             actionAfterFilterEntity = logicFilter.filter(filterMatterEntity);
 
             //如果不放行，则直接返回过滤后得到的action
-            if(!actionAfterFilterEntity.getCode().equals(AfterFilterScenarioVo.ALLOW.getCode())) return actionAfterFilterEntity;
+            if(!actionAfterFilterEntity.getCode().equals(AfterFilterScenarioVO.ALLOW.getCode())) return actionAfterFilterEntity;
 
         }
 
@@ -114,7 +118,7 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy{
             actionAfterFilterEntity = logicFilter.filter(filterMatterEntity);
 
             //如果不放行，则直接返回过滤后得到的action
-            if(!actionAfterFilterEntity.getCode().equals(AfterFilterScenarioVo.ALLOW.getCode())) return actionAfterFilterEntity;
+            if(!actionAfterFilterEntity.getCode().equals(AfterFilterScenarioVO.ALLOW.getCode())) return actionAfterFilterEntity;
 
         }
 
@@ -122,4 +126,42 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy{
         return actionAfterFilterEntity;
 
     }
+
+    public DefaultChainFactory.StrategyAwardVO chainCheck(Long strategyId, String userId) {
+
+        ILogicChain logicChain = defaultChainFactory.openLogicChain(strategyId);
+
+        DefaultChainFactory.StrategyAwardVO strategyAwardVO = logicChain.logic(strategyId, userId);
+
+        return strategyAwardVO;
+    }
+
+    public DefaultTreeFactory.StrategyAwardVO treeCheck(Long strategyId, String userId, Long awardId){
+
+        StrategyAwardRuleModelVO strategyAwardRuleModelVO = iStrategyRepository.getStrategyAwardRuleModelVOByStrategyIdAndAwardId(strategyId, awardId);
+
+        if(strategyAwardRuleModelVO == null){
+            return DefaultTreeFactory.StrategyAwardVO.builder()
+                    .awardId(awardId)
+                    .build();
+        }
+
+        String treeId = strategyAwardRuleModelVO.getRuleModels();
+
+        RuleTreeVO treeRoot = iStrategyRepository.getRuleTreeVOByTreeId(treeId);
+
+        if(treeRoot == null){
+            throw new RuntimeException("存在抽奖策略配置的规则模型 Key，未在库表 rule_tree、rule_tree_node、rule_tree_line 配置对应的规则树信息 " + strategyAwardRuleModelVO.getRuleModels());
+        }
+
+        ILogicTreeEngine iLogicTreeEngine = defaultTreeFactory.openRuleTree(treeRoot);
+
+        DefaultTreeFactory.StrategyAwardVO strategyAwardVO = iLogicTreeEngine.process(strategyId, userId, awardId);
+
+        return strategyAwardVO;
+    }
+
+
+
+
 }

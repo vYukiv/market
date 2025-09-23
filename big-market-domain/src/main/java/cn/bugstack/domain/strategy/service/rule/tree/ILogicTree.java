@@ -11,6 +11,6 @@ import cn.bugstack.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
 
 public interface ILogicTree {
 
-    DefaultTreeFactory.ActionAfterTreeNode logic(Long strategyId, String userId, Long awardId);
+    DefaultTreeFactory.AftercheckVO logic(Long strategyId, String userId, Long awardId, String ruleValue);
 
 }
