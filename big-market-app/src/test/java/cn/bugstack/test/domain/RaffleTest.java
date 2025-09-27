@@ -3,7 +3,7 @@ package cn.bugstack.test.domain;
 
 import cn.bugstack.domain.strategy.model.entity.RaffleAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
-import cn.bugstack.domain.strategy.service.raffle.IRaffleStrategy;
+import cn.bugstack.domain.strategy.service.IRaffleStrategy;
 import cn.bugstack.domain.strategy.service.rule.filter.RuleLockLogicFilter;
 import cn.bugstack.domain.strategy.service.rule.filter.RuleWeightLogicFilter;
 import com.alibaba.fastjson.JSON;
@@ -25,8 +25,8 @@ import java.util.concurrent.CountDownLatch;
  */
 
 @Slf4j
-@SpringBootTest
 @RunWith(SpringRunner.class)
+@SpringBootTest
 public class RaffleTest {
 
     @Resource
@@ -54,7 +54,7 @@ public class RaffleTest {
     public void test_performRaffle() throws Exception{
         RaffleFactorEntity raffleFactorEntity = RaffleFactorEntity.builder()
                 .userId("xiaofuge")
-                .strategyId(10001L)
+                .strategyId(100001L)
                 .build();
 
         RaffleAwardEntity raffleAwardEntity = iRaffleStrategy.performRaffle(raffleFactorEntity);

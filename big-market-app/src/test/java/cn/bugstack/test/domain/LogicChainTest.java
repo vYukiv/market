@@ -32,8 +32,8 @@ public class LogicChainTest {
 
     @Test
     public void test_LogicChain_rule_blacklist() {
-        ILogicChain logicChain = defaultChainFactory.openLogicChain(10001L);
-        DefaultChainFactory.StrategyAwardVO strategyAwardVO = logicChain.logic(10001L,"user001");
+        ILogicChain logicChain = defaultChainFactory.openLogicChain(100001L);
+        DefaultChainFactory.StrategyAwardVO strategyAwardVO = logicChain.logic(100001L,"user001");
         log.info("测试结果：{}", JSON.toJSONString(strategyAwardVO));
     }
 
@@ -42,8 +42,8 @@ public class LogicChainTest {
         // 通过反射 mock 规则中的值
         ReflectionTestUtils.setField(ruleWeightLogicChain, "userScore", 4900L);
 
-        ILogicChain logicChain = defaultChainFactory.openLogicChain(10001L);
-        DefaultChainFactory.StrategyAwardVO strategyAwardVO = logicChain.logic(10001L,"xiaofuge");
+        ILogicChain logicChain = defaultChainFactory.openLogicChain(100001L);
+        DefaultChainFactory.StrategyAwardVO strategyAwardVO = logicChain.logic(100001L,"xiaofuge");
         log.info("测试结果：{}", JSON.toJSONString(strategyAwardVO));
     }
 

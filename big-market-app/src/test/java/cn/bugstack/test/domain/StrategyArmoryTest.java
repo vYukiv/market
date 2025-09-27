@@ -33,17 +33,17 @@ public class StrategyArmoryTest {
 
     @Test
     public void lotteryTest(){
-        Long strategyId = 10001L;
+        Long strategyId = 100001L;
         iStrategyArmory.assembleLotteryStrategy(strategyId);
     }
 
     @Test
     public void lotteryResultTest(){
 
-        Long strategyId = 10001L;
-        Integer weight = 4000;
+        Long strategyId = 100001L;
+        Integer weight = 4500;
         for(int i = 0; i < 10; i++) {
-            log.info("lottery result is{}", iStrategyDispatch.getLotteryResult(strategyId, weight));
+            log.info("lottery result is{}", iStrategyDispatch.getLotteryResult(strategyId,weight));
         }
     }
 

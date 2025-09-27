@@ -4,9 +4,9 @@ package cn.bugstack.domain.strategy.service.raffle;
 import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
-import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
+import cn.bugstack.domain.strategy.model.entity.StrategyAwardEntity;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
+import cn.bugstack.domain.strategy.service.IRaffleStrategy;
 import cn.bugstack.domain.strategy.service.armory.IStrategyDispatch;
 import cn.bugstack.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
 import cn.bugstack.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
@@ -57,9 +57,7 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
         DefaultChainFactory.StrategyAwardVO strategyAwardAfterChain = this.chainCheck(strategyId, userId);
 
         if(!strategyAwardAfterChain.getRuleModel().equals(DefaultChainFactory.RuleModel.RULE_DEFAULT.getCode())){
-            return RaffleAwardEntity.builder()
-                    .awardId(strategyAwardAfterChain.getAwardId())
-                    .build();
+            return  buildRaffleAwardEntity(strategyId, strategyAwardAfterChain.getAwardId(), null);
         }
 
         log.info("已得到抽奖结果，进入决策树检查");
@@ -68,6 +66,8 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
         DefaultTreeFactory.StrategyAwardVO strategyAwardAfterTree = this.treeCheck(strategyId, userId, awardId);
 
         awardId = strategyAwardAfterTree.getAwardId();
+
+        return buildRaffleAwardEntity(strategyId, awardId, strategyAwardAfterTree.getAwardValue());
 
 //        ILogicChain iLogicChain = defaultChainFactory.openLogicChain(strategyId);
 //
@@ -121,13 +121,18 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
 //            }
 //        }
 
+
+
+
+    }
+
+    private RaffleAwardEntity buildRaffleAwardEntity(Long strategyId, Long awardId, String awardConfig) {
+        StrategyAwardEntity strategyAward = iStrategyRepository.queryStrategyAwardEntity(strategyId, awardId);
         return RaffleAwardEntity.builder()
                 .awardId(awardId)
+                .awardConfig(awardConfig)
+                .sort(strategyAward.getSort())
                 .build();
-
-
-
-
     }
 
     protected abstract ActionAfterFilterEntity<ActionAfterFilterEntity.FilterBeforeRaffleEntity> checkRaffleBeforeFilter(RaffleFactorEntity build, String ...logics);

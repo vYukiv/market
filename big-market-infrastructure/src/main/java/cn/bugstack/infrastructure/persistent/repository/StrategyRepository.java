@@ -61,19 +61,25 @@ public class StrategyRepository implements IStrategyRepository {
     @Override
     public List<StrategyAwardEntity> queryStrategyAwardList(Long strategyId){
 
-        String cacheKey = Constants.RedisKey.STRATEGY_AWARD_KEY + strategyId;
+        // 优先从缓存获取
+        String cacheKey = Constants.RedisKey.STRATEGY_AWARD_LIST_KEY + strategyId;
         List<StrategyAwardEntity> strategyAwardEntities = redissonService.getValue(cacheKey);
-        if(strategyAwardEntities != null && !strategyAwardEntities.isEmpty()) return strategyAwardEntities;
+        if (null != strategyAwardEntities && !strategyAwardEntities.isEmpty()) return strategyAwardEntities;
+        // 从库中获取数据
         List<StrategyAward> strategyAwards = iStrategyAwardDao.queryStrategyAwardListByStrategyId(strategyId);
+        log.info("奖品列表:{}", strategyAwards);
         strategyAwardEntities = new ArrayList<>(strategyAwards.size());
-        for(StrategyAward strategyAward : strategyAwards){
+        for (StrategyAward strategyAward : strategyAwards) {
             StrategyAwardEntity strategyAwardEntity = StrategyAwardEntity.builder()
-                        .strategyId(strategyAward.getStrategyId())
-                        .awardId(strategyAward.getAwardId())
-                        .awardRate(strategyAward.getAwardRate())
-                        .awardCount(strategyAward.getAwardCount())
-                        .awardCountSurplus(strategyAward.getAwardCountSurplus())
-                        .build();
+                    .strategyId(strategyAward.getStrategyId())
+                    .awardId(strategyAward.getAwardId())
+                    .awardTitle(strategyAward.getAwardTitle())
+                    .awardSubtitle(strategyAward.getAwardSubtitle())
+                    .awardCount(strategyAward.getAwardCount())
+                    .awardCountSurplus(strategyAward.getAwardCountSurplus())
+                    .awardRate(strategyAward.getAwardRate())
+                    .sort(strategyAward.getSort())
+                    .build();
             strategyAwardEntities.add(strategyAwardEntity);
         }
         redissonService.setValue(cacheKey, strategyAwardEntities);
@@ -112,16 +118,17 @@ public class StrategyRepository implements IStrategyRepository {
         //从数据库汇中查询strategy
         Strategy strategy = iStrategyDao.queryStrategyByStrategyId(strategyId);
 
+
         log.info("strategy is {}", strategy);
 
-        String ruleModel = strategy.getRuleModel().substring(0,strategy.getRuleModel().length()-1);
-        strategy.setRuleModel(ruleModel);
+        String ruleModel = strategy.getRuleModels().substring(0,strategy.getRuleModels().length()-1);
+        strategy.setRuleModels(ruleModel);
 
         //构建strategyEntity
         strategyEntity = StrategyEntity.builder()
                 .strategyId(strategy.getStrategyId())
                 .strategyDesc(strategy.getStrategyDesc())
-                .ruleModel(strategy.getRuleModel())
+                .ruleModel(strategy.getRuleModels())
                 .build();
         //将strategyEntity存回redis
         redissonService.setValue(cacheKey, strategyEntity);
@@ -276,5 +283,35 @@ public class StrategyRepository implements IStrategyRepository {
         strategyAward.setAwardId(awardId);
         iStrategyAwardDao.updateStrategyAwardStock(strategyAward);
     }
+
+    public StrategyAwardEntity queryStrategyAwardEntity(Long strategyId, Long awardId){
+
+        String cacheKey = Constants.RedisKey.STRATEGY_AWARD_KEY + strategyId + Constants.UNDERLINE + awardId;
+        StrategyAwardEntity strategyAwardEntity = redissonService.getValue(cacheKey);
+        if (null != strategyAwardEntity) return strategyAwardEntity;
+        // 查询数据
+        StrategyAward strategyAwardReq = new StrategyAward();
+        strategyAwardReq.setStrategyId(strategyId);
+        strategyAwardReq.setAwardId(awardId);
+        StrategyAward strategyAwardRes = iStrategyAwardDao.queryStrategyAward(strategyAwardReq);
+        // 转换数据
+        strategyAwardEntity = StrategyAwardEntity.builder()
+                .strategyId(strategyAwardRes.getStrategyId())
+                .awardId(strategyAwardRes.getAwardId())
+                .awardTitle(strategyAwardRes.getAwardTitle())
+                .awardSubtitle(strategyAwardRes.getAwardSubtitle())
+                .awardCount(strategyAwardRes.getAwardCount())
+                .awardCountSurplus(strategyAwardRes.getAwardCountSurplus())
+                .awardRate(strategyAwardRes.getAwardRate())
+                .sort(strategyAwardRes.getSort())
+                .build();
+        // 缓存结果
+        redissonService.setValue(cacheKey, strategyAwardEntity);
+        // 返回数据
+        return strategyAwardEntity;
+    }
+
+
+
 
 }

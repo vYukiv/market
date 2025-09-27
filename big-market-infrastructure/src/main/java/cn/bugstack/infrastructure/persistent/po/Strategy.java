@@ -23,7 +23,7 @@ public class Strategy {
     private String strategyDesc;
 
     //策略模型
-    private String ruleModel;
+    private String ruleModels;
 
     //创建时间
     private Date createTime;

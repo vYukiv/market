@@ -50,4 +50,6 @@ public interface IStrategyRepository {
     StrategyAwardVO takeStrategyAwardQueueValue();
 
     void updateAwardStock(Long strategyId, Long AwardId);
+
+    StrategyAwardEntity queryStrategyAwardEntity(Long strategyId, Long awardId);
 }

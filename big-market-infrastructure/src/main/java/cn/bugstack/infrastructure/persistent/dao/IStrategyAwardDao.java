@@ -19,4 +19,6 @@ public interface IStrategyAwardDao {
     String queryStrategyAwardRuleModelVOByStrategyIdAndAwardId(StrategyAward strategyAward);
 
     void updateStrategyAwardStock(StrategyAward strategyAward);
+
+    StrategyAward queryStrategyAward(StrategyAward strategyAwardReq);
 }

@@ -47,7 +47,6 @@ public class StrategyRuleEntity {
         Map<String, List<Long>> resultMap = new HashMap<>();
         String [] keyValuePairs =  this.ruleValue.split(Constants.SPACE);
         for (String pair : keyValuePairs) {
-            log.info("pair is{}", pair);
             String[] parts = pair.split(Constants.COLON);
             String key = parts[0];
             String valueStr = parts[1];

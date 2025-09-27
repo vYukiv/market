@@ -26,6 +26,8 @@ public class RaffleAwardEntity {
     //策略id
     private Long strategyId;
 
+    private Integer sort;
+
     //奖品对接标识
     private String awardKey;
 

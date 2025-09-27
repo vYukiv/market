@@ -20,19 +20,20 @@ import java.math.BigDecimal;
 
 public class StrategyAwardEntity {
 
-    //策略id
     private Long strategyId;
 
-    //奖品id
     private Long awardId;
 
-    //奖品概率
+    private String awardTitle;
+
+    private String awardSubtitle;
+
+    private Integer sort;
+
     private BigDecimal awardRate;
 
-    //奖品库存总量
     private Integer awardCount;
 
-    //奖品剩余库存
     private Integer awardCountSurplus;
 
 

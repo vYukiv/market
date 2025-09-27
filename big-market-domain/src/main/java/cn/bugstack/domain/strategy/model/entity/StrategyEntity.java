@@ -45,7 +45,6 @@ public class StrategyEntity {
         }
         String[] ruleModels = ruleModel.split(",");
         for(String item : ruleModels){
-            log.info(item);
             if(item.equals("rule_weight")){
                 return "rule_weight";
             }

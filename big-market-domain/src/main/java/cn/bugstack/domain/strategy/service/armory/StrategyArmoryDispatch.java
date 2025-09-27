@@ -36,7 +36,7 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
 
     //查询策略配置
     @Override
-    public boolean assembleLotteryStrategy(Long strategyId){
+    public Boolean assembleLotteryStrategy(Long strategyId){
 
         //获取该策略所有配置奖品
         List<StrategyAwardEntity> strategyAwardEntities = iStrategyRepository.queryStrategyAwardList(strategyId);
@@ -62,8 +62,6 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
         }
         //找到具体策略后将策略转化为HashMap形式
         Map<String, List<Long>> weightAwardsPairs = strategyRuleEntity.getWeigtAwardsMap();
-
-        log.info("map : {}", weightAwardsPairs);
 
         //将Map中的每个pair装配到redis中
         for(Map.Entry<String, List<Long>> entry : weightAwardsPairs.entrySet()){

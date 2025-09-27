@@ -4,10 +4,12 @@ package cn.bugstack.domain.strategy.service.raffle;
 import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
 import cn.bugstack.domain.strategy.model.entity.FilterMatterEntity;
 import cn.bugstack.domain.strategy.model.entity.RaffleFactorEntity;
+import cn.bugstack.domain.strategy.model.entity.StrategyAwardEntity;
 import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
 import cn.bugstack.domain.strategy.model.vo.RuleTreeVO;
 import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
+import cn.bugstack.domain.strategy.service.IRaffleAward;
 import cn.bugstack.domain.strategy.service.armory.IStrategyDispatch;
 import cn.bugstack.domain.strategy.service.rule.chain.ILogicChain;
 import cn.bugstack.domain.strategy.service.rule.filter.ILogicFilter;
@@ -33,7 +35,7 @@ import java.util.stream.Collectors;
 
 @Service
 @Slf4j
-public class DefaultRaffleStrategy extends AbstractRaffleStrategy{
+public class DefaultRaffleStrategy extends AbstractRaffleStrategy implements IRaffleAward {
 
     @Resource
     private DefaultLogicFactory defaultLogicFactory;
@@ -159,6 +161,12 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy{
         DefaultTreeFactory.StrategyAwardVO strategyAwardVO = iLogicTreeEngine.process(strategyId, userId, awardId);
 
         return strategyAwardVO;
+    }
+
+    public List<StrategyAwardEntity> getRaffleAwardList(Long strategyId){
+
+        List<StrategyAwardEntity> strategyAwardEntities = iStrategyRepository.queryStrategyAwardList(strategyId);
+        return strategyAwardEntities;
     }
 
 

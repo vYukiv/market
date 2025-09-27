@@ -18,7 +18,7 @@ public interface IStrategyArmory {
 
     void assembleLotteryStrategy(String strategy_id, List<StrategyAwardEntity> strategyAwardEntities);
 
-    boolean assembleLotteryStrategy(Long strategy_id);
+    Boolean assembleLotteryStrategy(Long strategy_id);
 
     void cacheStrategyAwardStock(List<StrategyAwardEntity> strategyAwardEntities);
 
