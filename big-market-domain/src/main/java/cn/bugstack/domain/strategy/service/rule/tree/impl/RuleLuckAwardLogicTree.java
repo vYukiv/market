@@ -1,13 +1,12 @@
 package cn.bugstack.domain.strategy.service.rule.tree.impl;
 
 
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
+import cn.bugstack.domain.strategy.model.VO.AfterFilterScenarioVO;
 import cn.bugstack.domain.strategy.service.rule.tree.ILogicTree;
 import cn.bugstack.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
 import cn.bugstack.types.common.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 
 /**
  * Description: 决策书幸运奖品节点

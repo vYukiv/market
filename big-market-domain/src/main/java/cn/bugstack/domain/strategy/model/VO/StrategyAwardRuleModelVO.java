@@ -1,4 +1,4 @@
-package cn.bugstack.domain.strategy.model.vo;
+package cn.bugstack.domain.strategy.model.VO;
 
 
 import cn.bugstack.domain.strategy.service.rule.filter.factory.DefaultLogicFactory;

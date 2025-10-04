@@ -3,7 +3,7 @@ package cn.bugstack.domain.strategy.service.rule.filter;
 
 import cn.bugstack.domain.strategy.model.entity.ActionAfterFilterEntity;
 import cn.bugstack.domain.strategy.model.entity.FilterMatterEntity;
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
+import cn.bugstack.domain.strategy.model.VO.AfterFilterScenarioVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.annotation.LogicStrategy;
 import cn.bugstack.domain.strategy.service.rule.filter.factory.DefaultLogicFactory;

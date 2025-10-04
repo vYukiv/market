@@ -4,10 +4,9 @@ package cn.bugstack.domain.strategy.repository;
 import cn.bugstack.domain.strategy.model.entity.StrategyAwardEntity;
 import cn.bugstack.domain.strategy.model.entity.StrategyEntity;
 import cn.bugstack.domain.strategy.model.entity.StrategyRuleEntity;
-import cn.bugstack.domain.strategy.model.vo.RuleTreeVO;
-import cn.bugstack.domain.strategy.model.vo.StrategyAwardRuleModelVO;
-import cn.bugstack.domain.strategy.model.vo.StrategyAwardVO;
-import org.springframework.stereotype.Repository;
+import cn.bugstack.domain.strategy.model.VO.RuleTreeVO;
+import cn.bugstack.domain.strategy.model.VO.StrategyAwardRuleModelVO;
+import cn.bugstack.domain.strategy.model.VO.StrategyAwardVO;
 
 import java.math.BigDecimal;
 import java.util.List;

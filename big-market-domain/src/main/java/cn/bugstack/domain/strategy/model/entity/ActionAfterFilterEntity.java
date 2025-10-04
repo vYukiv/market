@@ -1,7 +1,7 @@
 package cn.bugstack.domain.strategy.model.entity;
 
 
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
+import cn.bugstack.domain.strategy.model.VO.AfterFilterScenarioVO;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 

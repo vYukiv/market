@@ -1,7 +1,7 @@
 package cn.bugstack.trigger.job;
 
 
-import cn.bugstack.domain.strategy.model.vo.StrategyAwardVO;
+import cn.bugstack.domain.strategy.model.VO.StrategyAwardVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import cn.bugstack.domain.strategy.service.stock.IAwardStock;
 import lombok.extern.slf4j.Slf4j;

@@ -1,7 +1,7 @@
 package cn.bugstack.domain.strategy.service.stock;
 
 
-import cn.bugstack.domain.strategy.model.vo.StrategyAwardVO;
+import cn.bugstack.domain.strategy.model.VO.StrategyAwardVO;
 
 /**
  * Description: 奖品库存接口

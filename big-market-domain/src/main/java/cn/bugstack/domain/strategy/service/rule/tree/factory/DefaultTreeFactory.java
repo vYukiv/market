@@ -1,8 +1,8 @@
 package cn.bugstack.domain.strategy.service.rule.tree.factory;
 
 
-import cn.bugstack.domain.strategy.model.vo.AfterFilterScenarioVO;
-import cn.bugstack.domain.strategy.model.vo.RuleTreeVO;
+import cn.bugstack.domain.strategy.model.VO.AfterFilterScenarioVO;
+import cn.bugstack.domain.strategy.model.VO.RuleTreeVO;
 import cn.bugstack.domain.strategy.service.rule.tree.ILogicTree;
 import cn.bugstack.domain.strategy.service.rule.tree.factory.engine.ILogicTreeEngine;
 import cn.bugstack.domain.strategy.service.rule.tree.factory.engine.impl.LogicTreeEngine;

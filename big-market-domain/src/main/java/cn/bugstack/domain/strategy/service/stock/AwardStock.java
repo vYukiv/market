@@ -1,7 +1,7 @@
 package cn.bugstack.domain.strategy.service.stock;
 
 
-import cn.bugstack.domain.strategy.model.vo.StrategyAwardVO;
+import cn.bugstack.domain.strategy.model.VO.StrategyAwardVO;
 import cn.bugstack.domain.strategy.repository.IStrategyRepository;
 import org.springframework.stereotype.Service;
 

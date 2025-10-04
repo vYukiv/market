@@ -28,6 +28,10 @@ public class Constants {
         public static String STRATEGY_AWARD_STOCK_KEY = "strategy_award_stock_key_";
 
         public static String STATEGY_AWARD_STOCK_QUEUE_KEY = "strategy_award_stock_queue_key";
+
+        public static String RAFFLE_ACTIVITY_KEY = "raffle_activity_key_";
+
+        public static String RAFFLE_ACTIVITY_COUNT_KEY = "raffle_activity_count_key_";
     }
 
 }
