@@ -1,6 +1,7 @@
 package cn.bugstack.domain.activity.repository;
 
 
+import cn.bugstack.domain.activity.model.aggregate.CreateOrderAggregate;
 import cn.bugstack.domain.activity.model.entity.ActivityCountEntity;
 import cn.bugstack.domain.activity.model.entity.ActivityEntity;
 import cn.bugstack.domain.activity.model.entity.ActivitySkuEntity;
@@ -13,9 +14,11 @@ import cn.bugstack.domain.activity.model.entity.ActivitySkuEntity;
 
 public interface IActivityRepository {
 
-    ActivitySkuEntity getActivityEntityBySku(Long sku);
+    ActivitySkuEntity getActivitySkuEntityBySku(Long sku);
 
     ActivityEntity getActivityEntityByActivityId(Long activityId);
 
     ActivityCountEntity getActivityCountEntityByActivityCountId(Long activityCountId);
+
+    void saveOrder(CreateOrderAggregate createOrderAggregate);
 }

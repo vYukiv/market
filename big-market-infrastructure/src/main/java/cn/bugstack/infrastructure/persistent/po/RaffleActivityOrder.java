@@ -18,6 +18,8 @@ public class RaffleActivityOrder {
      */
     private Long id;
 
+    private Long sku;
+
     /**
      * 用户ID
      */
@@ -53,6 +55,22 @@ public class RaffleActivityOrder {
      */
     private String state;
 
+
+    /**
+     * 总次数
+     */
+    private Integer totalCount;
+
+    /**
+     * 日次数
+     */
+    private Integer dayCount;
+
+    /**
+     * 月次数
+     */
+    private Integer monthCount;
+
     /**
      * 创建时间
      */
@@ -62,5 +80,8 @@ public class RaffleActivityOrder {
      * 更新时间
      */
     private Date updateTime;
+
+
+    private String OutBusinessNo;
 
 }
